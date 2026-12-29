@@ -7,13 +7,25 @@ Capistrano tasks for handling figaro `application.yml` when deploying Rails 4+ a
 Add this to `Gemfile`:
 
     group :development do
-      gem 'capistrano', '~> 3.3.0'
-      gem 'capistrano-figaro-yml', '~> 1.0.2'
+      gem 'capistrano', '~> 3.20'
+      gem 'capistrano-figaro-yml', '~> 1.0.7'
     end
 
 And then:
 
     $ bundle install
+
+### Supported versions
+
+| capistrano-figaro-yml | Ruby |
+|---|---|
+| 1.0.7 | 2.7 to 4.1 |
+| 1.0.5 | up to 3.1 (YAML aliases and dates: up to 3.0) |
+
+1.0.6 was never published to RubyGems.
+
+Works with Capistrano 3.3 and later. Older Capistrano releases do not deploy on
+newer Rubies: Ruby 4.1 needs Capistrano 3.19 or later.
 
 ### Setup and usage
 
@@ -25,9 +37,13 @@ And then:
         production:
           secret_key_base: "d6ced..."
 
-- add to `Capfile`:
+- add to `Capfile`, after `capistrano/deploy`:
 
+        require 'capistrano/deploy'
         require 'capistrano/figaro_yml'
+
+  In the other order Capistrano stops with
+  `Don't know how to build task 'deploy:started'`.
 
 - create figaro `application.yml` file on the remote server by executing this task:
 
