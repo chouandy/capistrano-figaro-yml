@@ -5,7 +5,11 @@ module Capistrano
     module Helpers
 
       def local_figaro_yml(env)
-        @local_figaro_yml ||= YAML.load(ERB.new(File.read(figaro_yml_local_path)).result)
+        @local_figaro_yml ||= begin
+          yaml = ERB.new(File.read(figaro_yml_local_path)).result
+          # Psych 4 (Ruby 3.1+) rejects aliases and dates in YAML.load
+          YAML.respond_to?(:unsafe_load) ? YAML.unsafe_load(yaml) : YAML.load(yaml)
+        end
         local_figaro = {}
         deployment_env = fetch(:rails_env, env).to_s
 

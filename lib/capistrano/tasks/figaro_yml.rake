@@ -23,7 +23,8 @@ namespace :figaro_yml do
   end
 
   task :check_config_present do
-    next unless local_figaro_yml(figaro_yml_env).nil?
+    stage = fetch(:rails_env, figaro_yml_env).to_s
+    next unless [{}, { stage => nil }, { stage => {} }].include?(local_figaro_yml(figaro_yml_env))
     check_config_present_error
     exit 1
   end
